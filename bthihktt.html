@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý đội bóng</title>
+</head>
+<body>
+<script>
+
+
+let squad = [
+    { id: 1, name: "Erling Haaland", position: "Tiền đạo", age: 24, transferValue: 180, weakFoot: 3 },
+    { id: 2, name: "Kevin De Bruyne", position: "Tiền vệ", age: 33, transferValue: 90, weakFoot: 4 },
+    { id: 3, name: "Bukayo Saka", position: "Tiền đạo", age: 23, transferValue: 120, weakFoot: 3 },
+    { id: 4, name: "Virgil van Dijk", position: "Hậu vệ", age: 32, transferValue: 40, weakFoot: 2 },
+    { id: 5, name: "Alisson Becker", position: "Thủ môn", age: 31, transferValue: 45, weakFoot: 2 }
+];
+
+function displayAll() {
+    if (squad.length === 0) {
+        alert("Danh sách trống!");
+        return;
+    }
+
+    let result = "===== ĐỘI HÌNH =====\n";
+    squad.forEach(p => {
+        result += `
+ID: ${p.id}
+Tên: ${p.name}
+Vị trí: ${p.position}
+Tuổi: ${p.age}
+Giá trị: ${p.transferValue} triệu €
+Weak foot: ${p.weakFoot}
+---------------------`;
+    });
+
+    alert(result);
+}
+
+function isValidPosition(pos) {
+    const positions = ["Thủ môn", "Hậu vệ", "Tiền vệ", "Tiền đạo"];
+    return positions.includes(pos);
+}
+
+while (true) {
+
+    let choice = prompt(`
+===== QUẢN LÝ ĐỘI BÓNG =====
+1. Hiển thị đội hình
+2. Thêm cầu thủ
+3. Xóa cầu thủ
+4. Cập nhật cầu thủ
+5. Tìm theo giá trị chuyển nhượng
+6. Lọc theo vị trí
+7. Sắp xếp đội hình
+8. Thống kê đội bóng
+0. Thoát
+Chọn chức năng:
+`);
+
+    switch (choice) {
+        case "1":
+            displayAll();
+            break;
+
+        case "2":
+            let id = Number(prompt("Nhập ID:"));
+            if (squad.some(p => p.id === id)) {
+                alert("ID đã tồn tại!");
+                break;
+            }
+
+            let name = prompt("Nhập tên:");
+            if (squad.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                alert("Cầu thủ này đã có trong đội!");
+                break;
+            }
+
+            let position = prompt("Nhập vị trí (Thủ môn/Hậu vệ/Tiền vệ/Tiền đạo):");
+            if (!isValidPosition(position)) {
+                alert("Vị trí không hợp lệ!");
+                break;
+            }
+
+            let age = Number(prompt("Nhập tuổi (16-41):"));
+            if (isNaN(age) || age < 16 || age > 41) {
+                alert("Tuổi không hợp lệ!");
+                break;
+            }
+
+            let value = Number(prompt("Nhập giá trị chuyển nhượng (triệu €):"));
+            if (isNaN(value) || value < 0) {
+                alert("Giá trị chuyển nhượng không hợp lệ!");
+                break;
+            }
+
+            let weak = Number(prompt("Nhập độ thuận chân trái (0-5):"));
+            if (!Number.isInteger(weak) || weak < 0 || weak > 5) {
+                alert("Weak foot không hợp lệ!");
+                break;
+            }
+
+            squad.push({ id, name, position, age, transferValue: value, weakFoot: weak });
+            alert("Thêm cầu thủ thành công!");
+            break;
+        case "3":
+            let deleteName = prompt("Nhập tên cầu thủ cần xóa:");
+            let index = squad.findIndex(p => p.name.toLowerCase() === deleteName.toLowerCase());
+
+            if (index === -1) {
+                alert("Không tìm thấy!");
+                break;
+            }
+
+            let confirmDelete = prompt("Xác nhận xóa? (yes/no)");
+            if (confirmDelete.toLowerCase() === "yes") {
+                squad.splice(index, 1);
+                alert("Đã xóa!");
+            }
+            break;
+        case "4":
+            let updateName = prompt("Nhập tên cầu thủ cần cập nhật:");
+            let player = squad.find(p => p.name.toLowerCase() === updateName.toLowerCase());
+
+            if (!player) {
+                alert("Không tìm thấy!");
+                break;
+            }
+
+            let newAge = prompt("Nhập tuổi mới (bỏ trống nếu không đổi):");
+            if (newAge !== "") {
+                newAge = Number(newAge);
+                if (!isNaN(newAge) && newAge >= 16 && newAge <= 41) {
+                    player.age = newAge;
+                }
+            }
+
+            let newValue = prompt("Nhập giá trị mới (bỏ trống nếu không đổi):");
+            if (newValue !== "") {
+                newValue = Number(newValue);
+                if (!isNaN(newValue) && newValue >= 0) {
+                    player.transferValue = newValue;
+                }
+            }
+
+            let newWeak = prompt("Nhập weak foot mới (0-5, bỏ trống nếu không đổi):");
+            if (newWeak !== "") {
+                newWeak = Number(newWeak);
+                if (Number.isInteger(newWeak) && newWeak >= 0 && newWeak <= 5) {
+                    player.weakFoot = newWeak;
+                }
+            }
+
+            alert("Đã cập nhật " + player.name);
+            break;
+
+        case "5":
+            let minValue = Number(prompt("Nhập giá trị tối thiểu (triệu €):"));
+            let result = squad.filter(p => p.transferValue >= minValue);
+
+            if (result.length === 0) {
+                alert("Không tìm thấy!");
+            } else {
+                alert(result.map(p => `${p.name} - ${p.transferValue} triệu €`).join("\n"));
+            }
+            break;
+
+        case "6":
+            let pos = prompt("Nhập vị trí:");
+            let filtered = squad.filter(p => p.position === pos);
+
+            if (filtered.length === 0) {
+                alert("Không có cầu thủ!");
+                break;
+            }
+
+            let total = filtered.reduce((sum, p) => sum + p.transferValue, 0);
+            alert(filtered.map(p => p.name).join("\n") +
+                  `\nTổng giá trị: ${total} triệu €`);
+            break;
+        case "7":
+            let sortChoice = prompt("1. Giá trị giảm dần\n2. Tuổi tăng dần");
+            if (sortChoice === "1") {
+                squad.sort((a, b) => b.transferValue - a.transferValue);
+            } else if (sortChoice === "2") {
+                squad.sort((a, b) => a.age - b.age);
+            }
+            displayAll();
+            break;
+        case "8":
+            let totalValue = squad.reduce((sum, p) => sum + p.transferValue, 0);
+            let has100 = squad.some(p => p.transferValue >= 100);
+            let allWeak2 = squad.every(p => p.weakFoot >= 2);
+
+            alert(`
+Tổng giá trị đội hình: ${totalValue} triệu €
+Có cầu thủ ≥ 100 triệu €? ${has100 ? "Có" : "Không"}
+Tất cả cầu thủ weakFoot ≥ 2? ${allWeak2 ? "Có" : "Không"}
+`);
+            break;
+        case "0":
+            alert("Thoát chương trình!");
+            break;
+
+        default:
+            alert("Lựa chọn không hợp lệ!");
+    }
+
+    if (choice === "0") break;
+}
+
+</script>
+</body>
+</html>
